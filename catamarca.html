@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catamarca | Censo 2022</title>
+  <meta name="description" content="Tablero interactivo con datos del Censo Nacional de Población, Hogares y Viviendas 2022 (INDEC).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Chart.js local (garantiza que los gráficos se vean sin depender de CDN) -->
+  <script src="chart.umd.min.js"></script>
+  <script>
+    window.addEventListener('error', function(e){
+      var msg = (e && e.message) ? e.message : 'Error de script';
+      var src = (e && e.filename) ? e.filename : '';
+      var line = (e && e.lineno) ? e.lineno : 0;
+      var col = (e && e.colno) ? e.colno : 0;
+      var stack = (e && e.error && e.error.stack) ? e.error.stack : '';
+      var detail = msg;
+      if(src) detail += ' | archivo: ' + src.split('/').pop().split('\').pop();
+      if(line) detail += ':' + line + ':' + col;
+      if(stack && stack !== msg) detail += '
+' + stack;
+      var el = document.getElementById('chart-error-banner');
+      if(!el){
+        el = document.createElement('div');
+        el.id = 'chart-error-banner';
+        el.style.cssText = 'margin:16px 0;padding:14px 16px;border-radius:12px;background:#fff3f3;border:1px solid #f2caca;color:#8f2f3a;font-size:0.88rem;line-height:1.5;white-space:pre-wrap;word-break:break-word;';
+        var main = document.querySelector('.main');
+        var toolbar = document.querySelector('.toolbar');
+        if(main) main.insertBefore(el, toolbar ? toolbar.nextSibling : (main.children[1]||null));
+      }
+      el.innerHTML = '<strong>No se pudieron mostrar algunos gráficos.</strong><br><span style="color:#6b4a4f"></span><br><small>Presioná Ctrl+F5 para recargar. Si abriste el archivo local, probá abrir <code>abrir_dashboard.bat</code> (recomendado) o confirmá que chart.umd.min.js, data.js y app.js estén en la misma carpeta.</small>';
+      el.querySelector('span').textContent = detail;
+      console.error('Dashboard error:', e.error || e);
+    }, true);
+    window.addEventListener('unhandledrejection', function(e){
+      var msg = (e && e.reason) ? (e.reason.message || String(e.reason)) : 'Promesa rechazada';
+      var el = document.getElementById('chart-error-banner');
+      if(!el){
+        el = document.createElement('div');
+        el.id = 'chart-error-banner';
+        el.style.cssText = 'margin:16px 0;padding:14px 16px;border-radius:12px;background:#fff3f3;border:1px solid #f2caca;color:#8f2f3a;font-size:0.88rem;line-height:1.5;white-space:pre-wrap;';
+        var main = document.querySelector('.main');
+        if(main) main.insertBefore(el, main.children[1]||null);
+      }
+      el.innerHTML = '<strong>No se pudieron mostrar algunos gráficos.</strong><br><span style="color:#6b4a4f"></span>';
+      el.querySelector('span').textContent = msg;
+    });
+  </script>
+</head>
+<body>
+  <!-- Sidebar / Top Nav -->
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M4 19h16M4 15l4-4 4 4 5-6 3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7 19V9m5 10V5m5 14v-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Censo 2022</div>
+          <div class="brand-sub">Tablero interactivo</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Secciones">
+        <a class="nav-item" href="index.html" data-target="panorama">
+          <span class="nav-icon">◉</span><span>Panorama</span>
+        </a>
+        <a class="nav-item" href="provincias.html" data-target="provincias">
+          <span class="nav-icon">▦</span><span>Provincias</span>
+        </a>
+        <a class="nav-item" href="poblacion.html" data-target="poblacion">
+          <span class="nav-icon">◔</span><span>Población</span>
+        </a>
+        <a class="nav-item" href="educacion.html" data-target="educacion">
+          <span class="nav-icon">▤</span><span>Educación</span>
+        </a>
+        <a class="nav-item active" href="catamarca.html" data-target="catamarca">
+          <span class="nav-icon">◆</span><span>Catamarca</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="source-badge">
+          <span class="dot"></span>
+          <span>Fuente: INDEC</span>
+        </div>
+        <p class="source-note">Censo Nacional de Población, Hogares y Viviendas 2022. Resultados definitivos.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Header -->
+      <header class="hero">
+        <div class="hero-text">
+          <p class="eyebrow">Catamarca · Enfoque provincial</p>
+          <h1>Catamarca en el <span class="highlight">Censo 2022</span></h1>
+          <p class="hero-lead">Detalle departamental de población y crecimiento de la provincia de Catamarca.</p>
+        </div>
+        <div class="hero-meta">
+          <div class="meta-pill">
+            <span class="meta-label">Población total</span>
+            <span class="meta-value" id="heroPoblacion">45.892.285</span>
+          </div>
+          <div class="meta-pill alt">
+            <span class="meta-label">Hogares</span>
+            <span class="meta-value" id="heroHogares">15.932.302</span>
+          </div>
+        </div>
+      </header>
+      <!-- Filters bar -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <h2 class="section-heading" id="sectionTitle">Catamarca</h2>
+          <p class="section-sub" id="sectionSub">Detalle territorial de la provincia: departamentos, población y variación.</p>
+        </div>
+        <div class="toolbar-right">
+        </div>
+      </div>
+      <noscript><div class="chart-fallback" style="margin-bottom:16px;">Esta página necesita JavaScript para mostrar los gráficos interactivos.</div></noscript>
+      <!-- CATAMARCA -->
+      <section class="dashboard-section active" id="section-catamarca">
+        <div class="focus-banner">
+          <div class="focus-banner-text">
+            <p class="eyebrow">Enfoque provincial</p>
+            <h2>Catamarca en detalle</h2>
+            <p>La provincia registró <strong>429.562 habitantes</strong> en 2022, un crecimiento del <strong>16,8%</strong> respecto de 2010. A continuación, la distribución y evolución por departamento.</p>
+          </div>
+          <div class="focus-stats">
+            <div class="focus-stat">
+              <span class="focus-stat-value">429.562</span>
+              <span class="focus-stat-label">Habitantes (2022)</span>
+            </div>
+            <div class="focus-stat">
+              <span class="focus-stat-value">+16,8%</span>
+              <span class="focus-stat-label">Crecimiento 2010-2022</span>
+            </div>
+            <div class="focus-stat">
+              <span class="focus-stat-value">16</span>
+              <span class="focus-stat-label">Departamentos</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <article class="card card-wide">
+            <div class="card-header">
+              <div>
+                <p class="card-tag">Departamentos</p>
+                <h3>Población por departamento (2022)</h3>
+                <p class="card-desc">Comparación de la población departamental según el Censo 2022.</p>
+              </div>
+              <div class="segmented" id="deptoSort">
+                <button class="seg active" data-sort="desc">Mayor a menor</button>
+                <button class="seg" data-sort="asc">Menor a mayor</button>
+              </div>
+            </div>
+            <div class="card-body chart-h-380">
+              <canvas id="chartDeptos"></canvas>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <p class="card-tag">Variación</p>
+                <h3>Crecimiento 2010–2022</h3>
+                <p class="card-desc">Variación porcentual de población por departamento.</p>
+              </div>
+            </div>
+            <div class="card-body chart-h-420">
+              <canvas id="chartDeptosVar"></canvas>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <p class="card-tag">Detalle</p>
+                <h3>Tabla departamental</h3>
+                <p class="card-desc">Población 2010, 2022 y variación absoluta/porcentual.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="table-wrap compact" id="tablaDeptosWrap"></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+
+
+      <footer class="footer">
+        <div>
+          <strong>Fuente:</strong> INDEC, Censo Nacional de Población, Hogares y Viviendas 2022. Resultados definitivos.
+          <a href="https://censo.gob.ar/index.php/datos_definitivos/" target="_blank" rel="noopener noreferrer">censo.gob.ar</a>
+        </div>
+        <div class="footer-right">
+          Elaborado a partir de <code>datos_censo_2022.xlsx</code>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
